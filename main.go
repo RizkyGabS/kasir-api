@@ -15,10 +15,22 @@ type Produk struct {
 	Stok  int    `json:"stok"`
 }
 
+type Category struct {
+	ID        int    `json:"id"`
+	Nama      string `json:"nama"`
+	Deskripsi string `json:"deskripsi"`
+}
+
 var produk = []Produk{
 	{ID: 1, Nama: "Bawang Merah", Harga: 20000, Stok: 50},
 	{ID: 2, Nama: "Bawang Putih", Harga: 25000, Stok: 30},
 	{ID: 3, Nama: "Cabai Merah", Harga: 30000, Stok: 20},
+}
+
+var categories = []Category{
+	{ID: 1, Nama: "Sayur", Deskripsi: "Produk sayur segar"},
+	{ID: 2, Nama: "Buah", Deskripsi: "Produk buah segar"},
+	{ID: 3, Nama: "Rempah", Deskripsi: "Produk rempah-rempah"},
 }
 
 func getProdukByID(w http.ResponseWriter, r *http.Request) {
@@ -145,6 +157,29 @@ func main() {
 			updateProduk(w, r)
 		} else if r.Method == "DELETE" {
 			deleteProduk(w, r)
+		}
+	})
+
+	// GET localhost:8080/api/categories
+	// POST localhost:8080/api/categories
+	http.HandleFunc("/api/categories", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(categories)
+		} else if r.Method == "POST" {
+			// membaca data dari request
+			var categoryBaru Category
+			err := json.NewDecoder(r.Body).Decode(&categoryBaru)
+			if err != nil {
+				http.Error(w, "Invalid request", http.StatusBadRequest)
+				return
+			}
+			categoryBaru.ID = len(categories) + 1
+			categories = append(categories, categoryBaru)
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated) //201
+			json.NewEncoder(w).Encode(categoryBaru)
 		}
 	})
 
